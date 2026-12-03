@@ -825,14 +825,37 @@ async function enterPortal(user){
     throw new Error("Your admission number is missing. Contact the university administrator.");
    }
 
-   const {data:claimData,error:claimErr}=await sb.rpc(
-    "claim_student_admission",
-    {p_admission_number:admission}
-   );
+   
+console.log("Admission number submitted:", admission);
 
-   if(claimErr){
-    throw new Error("Admission verification failed: "+claimErr.message);
-   }
+const { data: { user }, error: userError } =
+    await sb.auth.getUser();
+
+console.log("Authenticated user:", user?.email);
+console.log("User error:", userError);
+
+const { data: sessionData } =
+    await sb.auth.getSession();
+
+console.log("Session exists:", !!sessionData.session);
+
+const { data: claimData, error: claimErr } =
+    await sb.rpc(
+        "claim_student_admission",
+        { p_admission_number: admission }
+    );
+
+console.log("Admission claim result:", claimData);
+console.log("Admission claim error:", claimErr);
+
+if (claimErr) {
+    throw new Error(
+        "Admission verification failed: " + claimErr.message
+    );
+}
+
+console.log("Admission verification successful");
+
 
    if(!claimData){
     throw new Error("Admission verification was unsuccessful. Contact the university administrator.");
