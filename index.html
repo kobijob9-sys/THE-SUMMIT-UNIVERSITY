@@ -216,7 +216,6 @@ async function enterPortal(user){
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const email=$("email").value.trim().toLowerCase(), password=$("password").value;
- if(!email.endsWith("@"+ALLOWED_DOMAIN)){msg("Please use your @"+ALLOWED_DOMAIN+" institutional email.");return}
  $("authSubmit").disabled=true; msg("");
  try{
   if(mode==="up"){
