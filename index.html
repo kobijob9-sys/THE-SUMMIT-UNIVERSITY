@@ -44,7 +44,7 @@ button{cursor:pointer}
 .btn.small{padding:8px 11px;font-size:12px}
 .btn.block{width:100%;margin-top:8px}
 .auth-tabs{display:flex;gap:8px;margin:15px 0}
-#authMsg{font-size:12px;min-height:18px;margin-top:8px}
+#authMsg{font-size:12px;min-height:18px;margin-top:8px;overflow-wrap:anywhere}
 
 .app{min-height:100vh}
 .sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--navy);color:white;padding:24px 16px;display:flex;flex-direction:column;z-index:5}
@@ -83,7 +83,6 @@ button{cursor:pointer}
 .progress{height:7px;background:#edf1f6;border-radius:9px;overflow:hidden;margin:9px 0}
 .progress span{display:block;height:100%;background:var(--gold)}
 .course-row{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}
-.course-row:first-of-type{border-top:0}
 .course-name{font-weight:700}
 .course-meta{font-size:12px;color:var(--muted);margin-top:3px}
 .pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:750;background:#edf3fb;color:#386ba8}
@@ -91,7 +90,6 @@ button{cursor:pointer}
 .pill.gold{background:#fbf2df;color:#8d671f}
 .pill.red{background:#fbeaea;color:#a33d3d}
 .announcement{padding:12px 0;border-top:1px solid var(--line)}
-.announcement:first-of-type{border-top:0}
 .announcement strong{display:block}
 .announcement small{color:var(--muted)}
 .page-title{font-size:25px;margin:0 0 5px}
@@ -189,7 +187,7 @@ tr:last-child td{border-bottom:0}
 
     <div class="field hidden" id="fAdm">
      <label for="admNo">Admission number</label>
-     <input id="admNo" placeholder="e.g. SU/2024/001">
+     <input id="admNo" placeholder="e.g. SUM/2026/001" autocomplete="off">
     </div>
 
     <div class="field">
@@ -231,7 +229,7 @@ tr:last-child td{border-bottom:0}
    <button data-page="profile"><span class="ico">◎</span>My profile</button>
   </nav>
 
-  <div class="side-bottom">Summit University Portal<br>Version 1.2</div>
+  <div class="side-bottom">Summit University Portal<br>Version 1.3</div>
  </aside>
 
  <main class="main">
@@ -257,17 +255,19 @@ tr:last-child td{border-bottom:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script>
+"use strict";
+
 /* =========================================
    SUPABASE CONFIGURATION
 ========================================= */
 
 const SUPABASE_URL = "https://ifbarirvnntkhuuooxbt.supabase.co";
 
-// Paste your Supabase anon PUBLIC key between these quotation marks.
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlmYmFyaXJ2bm50a2h1dW9veGJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MzY3MDUsImV4cCI6MjExMTUxMjcwNX0.-Hhjv-9CAWlXQ-1i_KrVLNE1K_nLLKMEM6ZRxbB2Nd8";
 
 if (!window.supabase) {
  alert("Supabase library could not load. Check your internet connection.");
+ throw new Error("Supabase library unavailable.");
 }
 
 const sb = window.supabase.createClient(
@@ -284,7 +284,6 @@ const sb = window.supabase.createClient(
 
 /* =========================================
    PORTAL DATA
-   Demonstration data pending database integration
 ========================================= */
 
 const student = {
@@ -397,7 +396,7 @@ function goForwardPage(){
 }
 
 /* =========================================
-   DASHBOARD COMPONENTS
+   DASHBOARD
 ========================================= */
 
 function stat(label,num,symbol,sub=""){
@@ -523,7 +522,7 @@ function toggleCourse(i){
 }
 
 /* =========================================
-   ACADEMIC RESULTS
+   RESULTS
 ========================================= */
 
 function resultsPage(){
@@ -546,7 +545,7 @@ function resultsPage(){
     <thead><tr><th>Unit code</th><th>Course</th><th>Grade</th><th>Grade points</th></tr></thead>
     <tbody>
      ${results.map(r=>`
-      <tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td><td>${r[3]}</td></tr>
+      <tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><strong>${esc(r[2])}</strong></td><td>${esc(r[3])}</td></tr>
      `).join("")}
     </tbody>
    </table>
@@ -571,7 +570,7 @@ function timetablePage(){
     <h4>${day}</h4>
     ${schedule.filter(s=>s[0]===day).map(s=>`
      <div class="slot">
-      <strong>${s[1]}</strong>${esc(s[2])}
+      <strong>${esc(s[1])}</strong>${esc(s[2])}
       <div style="color:#718096;margin-top:3px">${esc(s[3])}</div>
      </div>
     `).join("") || '<small class="muted">No scheduled classes</small>'}
@@ -617,11 +616,11 @@ function feesPage(){
 ========================================= */
 
 function bookRows(){
- return books.map((b)=>`
-  <tr data-search="${(b[0]+" "+b[1]).toLowerCase()}">
+ return books.map(b=>`
+  <tr data-search="${esc((b[0]+" "+b[1]).toLowerCase())}">
    <td><strong>${esc(b[0])}</strong></td>
    <td>${esc(b[1])}</td>
-   <td><span class="pill ${b[2]==="Available"?"green":"gold"}">${b[2]}</span></td>
+   <td><span class="pill ${b[2]==="Available"?"green":"gold"}">${esc(b[2])}</span></td>
    <td><button class="btn small light" onclick="alert('${b[2]==="Available"?"Demonstration request recorded.":"This item is already on loan."}')">${b[2]==="Available"?"Request":"View"}</button></td>
   </tr>
  `).join("");
@@ -789,13 +788,19 @@ function showLogin(){
 let entering=false;
 
 async function enterPortal(user){
+
  if(entering)return;
  entering=true;
 
  try{
+
+  // Retrieve the authenticated account's metadata.
   const meta=user.user_metadata||{};
 
-  // Fetch trusted student profile from Supabase.
+  console.log("Portal login:",user.email);
+  console.log("Account metadata:",meta);
+
+  // Retrieve the student's existing database profile.
   const {data:p,error:profileErr}=await sb
    .from("profiles")
    .select("id,full_name,role,student_number,phone")
@@ -803,89 +808,134 @@ async function enterPortal(user){
    .maybeSingle();
 
   if(profileErr){
-   throw new Error("Could not load your university profile: "+profileErr.message);
+   throw new Error(
+    "Could not load your university profile: "+profileErr.message
+   );
   }
 
   if(!p){
-   throw new Error("Your university profile has not been created. Contact the university administrator.");
+   throw new Error(
+    "Your university profile has not been created. Contact the administrator."
+   );
   }
 
-  // This version is for student accounts.
+  // Only student accounts can access this portal.
   if(String(p.role).toLowerCase()!=="student"){
    await sb.auth.signOut();
-   throw new Error("This account is not assigned the student role. Contact the administrator.");
+   throw new Error(
+    "This account is not assigned the student role."
+   );
   }
 
-  // Verify and claim admission record if not already linked.
+  // Verify admission if the student number is not yet linked.
   if(!p.student_number){
 
    const admission=String(meta.admission_number||"").trim();
 
+   console.log("Admission number submitted:",admission);
+
    if(!admission){
-    throw new Error("Your admission number is missing. Contact the university administrator.");
-   }
-
-   
-console.log("Admission number submitted:", admission);
-
-const { data: { user }, error: userError } =
-    await sb.auth.getUser();
-
-console.log("Authenticated user:", user?.email);
-console.log("User error:", userError);
-
-const { data: sessionData } =
-    await sb.auth.getSession();
-
-console.log("Session exists:", !!sessionData.session);
-
-const { data: claimData, error: claimErr } =
-    await sb.rpc(
-        "claim_student_admission",
-        { p_admission_number: admission }
-    );
-
-console.log("Admission claim result:", claimData);
-console.log("Admission claim error:", claimErr);
-
-if (claimErr) {
     throw new Error(
-        "Admission verification failed: " + claimErr.message
+     "Your admission number is missing from your account metadata. Please contact the administrator."
     );
-}
-
-console.log("Admission verification successful");
-
-
-   if(!claimData){
-    throw new Error("Admission verification was unsuccessful. Contact the university administrator.");
    }
 
-   const {data:updated,error:updatedErr}=await sb
+   // IMPORTANT: Do not redeclare the function parameter "user".
+   const {
+    data:authData,
+    error:userError
+   }=await sb.auth.getUser();
+
+   console.log("Authenticated user:",authData?.user?.email);
+   console.log("Authentication error:",userError);
+
+   if(userError||!authData?.user){
+    throw new Error(
+     "Your authentication session could not be verified. Please sign in again."
+    );
+   }
+
+   // Check that the current session exists.
+   const {
+    data:sessionData,
+    error:sessionError
+   }=await sb.auth.getSession();
+
+   console.log("Session exists:",!!sessionData?.session);
+
+   if(sessionError||!sessionData?.session){
+    throw new Error(
+     "Your login session is unavailable. Please sign in again."
+    );
+   }
+
+   // Call the admission verification function.
+   const {
+    data:claimData,
+    error:claimErr
+   }=await sb.rpc(
+    "claim_student_admission",
+    {
+     p_admission_number:admission
+    }
+   );
+
+   console.log("Admission claim result:",claimData);
+   console.log("Admission claim error:",claimErr);
+
+   if(claimErr){
+    throw new Error(
+     "Admission verification failed: "+claimErr.message
+    );
+   }
+
+   if(claimData!=="Student admission verified successfully."){
+    throw new Error(
+     "Admission verification returned an unexpected response."
+    );
+   }
+
+   // Retrieve the profile again after successful verification.
+   const {
+    data:updated,
+    error:updatedErr
+   }=await sb
     .from("profiles")
     .select("id,full_name,role,student_number,phone")
     .eq("id",user.id)
     .single();
 
    if(updatedErr){
-    throw new Error("Admission was verified, but your profile could not be refreshed: "+updatedErr.message);
+    throw new Error(
+     "Admission was verified, but your profile could not be refreshed: "+updatedErr.message
+    );
    }
 
    Object.assign(p,updated);
   }
 
+  // Confirm that the admission number has actually been linked.
+  if(!p.student_number){
+   throw new Error(
+    "Your account has not been linked to an admission record."
+   );
+  }
+
+  // Load the verified student profile.
   student.name=p.full_name||meta.full_name||user.email;
-  student.id=p.student_number||"—";
+  student.id=p.student_number;
   student.email=user.email;
   student.phone=p.phone||"—";
 
   $("topAvatar").textContent=initials(student.name);
 
+  // Display the portal only after verification succeeds.
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
 
   pageHistory.length=0;
   pageHistoryIndex=-1;
+
   go("dashboard");
 
  }finally{
@@ -898,6 +948,7 @@ console.log("Admission verification successful");
 ========================================= */
 
 $("loginForm").addEventListener("submit",async e=>{
+
  e.preventDefault();
 
  const email=$("email").value.trim().toLowerCase();
@@ -939,7 +990,10 @@ $("loginForm").addEventListener("submit",async e=>{
     msg(error.message);
    }else{
     setMode("in");
-    msg("Account created successfully. Check your email and confirm your account before signing in.",true);
+    msg(
+     "Account created successfully. You can now sign in.",
+     true
+    );
    }
 
   }else{
@@ -961,20 +1015,34 @@ $("loginForm").addEventListener("submit",async e=>{
   }
 
  }catch(err){
+
   console.error("Summit Portal Authentication Error:",err);
-  msg(err.message||"An unexpected error occurred. Please try again.");
+
+  msg(
+   err.message||"An unexpected error occurred. Please try again."
+  );
 
  }finally{
+
   $("authSubmit").disabled=false;
+
  }
 });
 
 /* =========================================
-   SIGN OUT AND NAVIGATION EVENTS
+   SIGN OUT AND NAVIGATION
 ========================================= */
 
 $("logout").addEventListener("click",async()=>{
- await sb.auth.signOut();
+
+ const {error}=await sb.auth.signOut();
+
+ if(error){
+  console.error("Sign out error:",error);
+  msg("Could not sign out. Please try again.");
+  return;
+ }
+
  showLogin();
 });
 
@@ -994,19 +1062,33 @@ $("pageForward").addEventListener("click",goForwardPage);
    SESSION RESTORATION
 ========================================= */
 
-sb.auth.getSession().then(({data,error})=>{
- if(error){
-  msg("Could not restore your session: "+error.message);
-  return;
+async function restoreSession(){
+
+ try{
+
+  const {data,error}=await sb.auth.getSession();
+
+  if(error){
+   console.error("Session restoration error:",error);
+   return;
+  }
+
+  if(data.session){
+   await enterPortal(data.session.user);
+  }
+
+ }catch(err){
+
+  console.error("Portal session restoration failed:",err);
+
+  showLogin();
+  msg(err.message||"Could not restore your portal session.");
+
  }
 
- if(data.session){
-  enterPortal(data.session.user).catch(err=>{
-   console.error(err);
-   msg(err.message||"Could not restore your portal session.");
-  });
- }
-});
+}
+
+restoreSession();
 
 sb.auth.onAuthStateChange((event)=>{
  if(event==="SIGNED_OUT"){
